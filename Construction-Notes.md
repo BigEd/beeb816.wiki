@@ -28,7 +28,7 @@ Additionally you will need to source the following parts
 * Xilinx XC95108 CPLD in a PLCC84 package
 * Beeb816 Mk2 PCB 
 
-Optionally there are pads for 2 0.1uF 0402 SMD capacitors on the bottom of the PCB, behind the CPLD. These will improve the CPLD decoupling further, but the three adjacent 0.1uF through hold capacitors have been found to be adequate during board testing.
+Optionally there are pads for 2 0.1uF 0402 SMD capacitors on the bottom of the PCB, behind the CPLD. These will improve the CPLD decoupling further, but the three adjacent 0.1uF through-hole capacitors have been found to be adequate during board testing.
 
 ## PCB Layout
 
