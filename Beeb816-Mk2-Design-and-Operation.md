@@ -3,27 +3,27 @@ Beeb816 Memory Map
 In Beeb816 mode the board can take either a 128KByte or a 512KByte SRAM. The memory map of the resulting system is as follows
 
 ```          
-               ______________________
-   `FF_FFFFh  |   HIMEM RAM          |
-             `:                      :
-             `:                      :
-   `C0_0000h  |______________________|  Memory accesses in this area may run at`
-   `Bx_FFFFh  |   HIMEM IO Space     |  higher speed.`
-             `:                      :
-             `:                      :
-   `8x_0000h  |______________________|  ______________
-   `0F_FFFFh  |                      | `
-             `:   unused             :`
-   `01_0000h  :                      :`
-             `|______________________|  All memory access in this area MUST`
-   `00_FFFFh  |                      |  run locked to the host clock`
-             `:   Host (6502)        :`
-             `:   memory space       :`
-   `00_0000h  |______________________|`
+              ______________________
+   FF_FFFFh  |   HIMEM RAM          |
+             :                      :
+             :                      :
+   C0_0000h  |______________________|  Memory accesses in this area may run at
+   Bx_FFFFh  |   HIMEM IO Space     |  higher speed.
+             :                      :
+             :                      :
+   8x_0000h  |______________________|  ______________
+   0F_FFFFh  |                      | 
+             :   unused             :
+   01_0000h  :                      :
+             |______________________|  
+   00_FFFFh  |                      |  
+             :   Host (6502)        :
+             :   memory space       :
+   00_0000h  |______________________|
 
 ```
 
-The memory map keeps the address decoding resonably simple to reduce the CPLD resources required and to run at speed in native 65816 mode.
+The memory map keeps the address decoding simple to reduce the CPLD resources required and to run at speed in native 65816 mode.
 
 * all HIMEM (LOMEM) accesses are detected by ADDR<23> being set (reset)
 * HIMEM IO accesses are detected by ADDR<23:22> = 0b10
@@ -47,20 +47,18 @@ There are three internal CPLD registers. These are nominally mapped to locations
 
 ### GPIO
 
-There are 7 GPIO pins available on the L1B, all of which are brought out to the 20W connector. The direction register controls whether individual GPIO pins are inputs (DIR reg bit = 1) or output (DIR reg bit = 0). On startup all GPIOs are programmed as inputs.
-
-NB. Between changing the direction register and reading back new data you need to have a NOP or some other code which doesn't access the data register, to allow one cycle for the contents of the data register to update.
-
+There are 6 GPIO pins available on the board, all of which are brought out to the 10W connector. The direction register controls whether individual GPIO pins are inputs (DIR reg bit = 0) or output (DIR reg bit = 1). On startup all GPIOs are programmed as inputs.
 
 ### Memory Map/Clock control Register
 
-Bit	Name	Pin Direction	Reset Val	Function
-0	Div4not2	n/a	0	Divide high speed clock by 4 when set, otherwise divide by 2
-1	DivEnable	n/a	0	Enable the high speed clock divider
-2	ClkInvert	n/a	0	Inverts the high speed clock when set
-3	ClkEnable	n/a	0	Enable the high speed clock (default is to use BBC 2Mhz clock)
-4	MAP_RAM	n/a	0	When set, switches in fast RAM over the range 0x0000-0x7FFF (*)
-5	MAP_ROM	n/a	0	When set, switches in fast RAM in place of the ROM #15 (*)
+| Bit	| Name	| Reset Val | Function |
+----------------------------------------
+| 0	| Divider Lo   | 0 | Divide high speed clock by 4 when set, otherwise divide by 2 |
+| 1	| Divider High | 0 | Enable the high speed clock divider |
+| 2	| ClkInvert    | 0 | Inverts the high speed clock when set |
+| 3	| ClkEnable    | 0 | Enable the high speed clock (default is to use BBC 2Mhz clock) |
+| 4	| MAP_RAM      | 0 | When set, switches in fast RAM over the range 0x0000-0x7FFF (*) |
+| 5	| MAP_ROM      | 0 | When set, switches in fast RAM in place of the ROM #15 (*) |
 
 When compiled without the split memory map feature, only bit 4 is present and is used to select remapping of both RAM and ROM (see below).
 On power up the Level 1B board will run locked to the host clock until bit53 in this register is set. Setting this bit allows the CPU to run using the high speed clock for HIMEM accesses.
