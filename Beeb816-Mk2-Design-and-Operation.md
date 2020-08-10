@@ -17,7 +17,7 @@ In Beeb816 mode the board can take either a 128KByte or a 512KByte SRAM. The mem
    01_0000h  :                      :
              |______________________|  
    00_FFFFh  |                      |  
-             :   Host (6502)        :
+             :   Host (6502)        :  Lomem
              :   memory space       :
    00_0000h  |______________________|
 
@@ -36,12 +36,12 @@ The memory map keeps the address decoding simple to reduce the CPLD resources re
 
 There are three internal CPLD registers. These are nominally mapped to locations from 0x800000 onwards, but as with the memory only the top two address bits are decoded and the lowest two LSBs are used to select between the registers.
 
-### Address	Register
-
-0x800000	GPIO Direction register (*)
-0x800001	GPIO Data register (*)
-0x800003	Memory Map/Clock Control register
-0x00FE30	Copy of BBC Paged ROM Register
+| Address |	Register |
+|---------|--------------|
+| 0x800000 |	GPIO Direction register (*) |
+| 0x800001 |	GPIO Data register (*) |
+| 0x800003 |	Memory Map/Clock Control register |
+| 0x00FE30 |	Copy of BBC Paged ROM Register |
 
 (*) These registers may not be available in all CPLD implementations.
 
@@ -52,193 +52,111 @@ There are 6 GPIO pins available on the board, all of which are brought out to th
 ### Memory Map/Clock control Register
 
 | Bit	| Name	| Reset Val | Function |
-----------------------------------------
+|-------|-------|-----------|----------|
 | 0	| Divider Lo   | 0 | Divide high speed clock by 4 when set, otherwise divide by 2 |
 | 1	| Divider High | 0 | Enable the high speed clock divider |
-| 2	| ClkInvert    | 0 | Inverts the high speed clock when set |
-| 3	| ClkEnable    | 0 | Enable the high speed clock (default is to use BBC 2Mhz clock) |
+| 2	| 0    | 0 | unused |
+| 3	| 0    | 0 | unused |
 | 4	| MAP_RAM      | 0 | When set, switches in fast RAM over the range 0x0000-0x7FFF (*) |
 | 5	| MAP_ROM      | 0 | When set, switches in fast RAM in place of the ROM #15 (*) |
+| 6     | EnableHSClk  | 0 | when set, enables high speed clock operation |
+| 7     | 0         | 0 | unused |
 
-When compiled without the split memory map feature, only bit 4 is present and is used to select remapping of both RAM and ROM (see below).
-On power up the Level 1B board will run locked to the host clock until bit53 in this register is set. Setting this bit allows the CPU to run using the high speed clock for HIMEM accesses.
+
+On power up the board will run locked to the host clock until bit6 in this register is set. 
 
 All these bit have an immediate effect on the high speed clock operation, so some care needs to be taken is programming. The safest way of doing this is to always be executing code from low memory when setting/resetting the bits.
 
-When the MAP_RAM but is set, all accesses by the CPU to the bottom 32KBytes of the LOMEM address range are instead remapped to HIMEM, by just setting address bits A23 and A22. To fit in with most of the BBC video modes the range of addresses from 0x4000-0x7FFF is only shadowed so that all writes to this range go both to the original host RAM and to the the aliassed HIMEM range. This means that writes have to happen at the low speed host clock rate. Reads to this range are made only from the aliassed HIMEM though and can be done at full speed.
+When the MAP_RAM but is set, all accesses by the CPU to the bottom 32KBytes of the LOMEM address range are instead remapped to HIMEM, by just setting address bits A23 and A22. To fit in with most of the BBC video modes the range of addresses from 0x2000-0x7FFF is only shadowed so that all writes to this range go both to the original host RAM and to the the aliassed HIMEM range. Writes have to happen at the low speed host clock rate but reads in this range are made only from the aliassed HIMEM and can be done at full speed.
 
-The bottom 16K completely replaces the host machines bottom 16K and all reads and writes are at full CPU speed.
+The bottom 8K completely replaces the host machines bottom 16K and all reads and writes are at full CPU speed.
 
-When the MAP_ROM bit is set all accesses by the CPU to ROM #15 are instead sent to HIMEM. If this ROM slot is vacant in the BBC, then this can be used as a ROM development area. The main purpose of this mapping though is to accelerate BASIC. By placing the BASIC ROM into slot #15 and then copying its contents into the corresponding HIMEM area (0xFE8000-0xFEBFFFF) before setting the MAP_ROM bit, the system can then run in BASIC at full CPU speed.
+When the MAP_ROM bit is set all accesses by the CPU to ROM #15 are instead sent to HIMEM. If this ROM slot is vacant in the BBC, then this can be used as a ROM development area. The main purpose of this mapping is to accelerate BASIC. By placing the BASIC ROM into slot #15 and then copying its contents into the corresponding HIMEM area (0xFE8000-0xFEBFFFF) before setting the MAP_ROM bit, the system can then run in BASIC at full CPU speed.
 
-Copy of BBC Paged ROM Register
+## Copy of BBC Paged ROM Register
 
 The BBC paged ROM register is located at 0xFE30 in the host memory map. All writes to this location are copied to this CPLD register as well for control of ROM overlays in HIMEM.
 
-RAM Configuration
+## Connector Pinouts
 
-The RAM socket is intended to take any of the following RAMs and any other pin compatible RAMs and EEPROMs
+### 40W IDC Header (6502 Connector )
 
-6116 2Kx8 SRAM (DIP24)
-6264 8Kx8 SRAM (DIP28)
-62256 32Kx8 SRAM (DIP28)
-BS62LV1027 128Kx8 SRAM (DIP32)
-BC62LV4007 512Kx8 SRAM (DIP32)
-RAMs should be fitted so that the GND pin of the RAM aligns with the bottom of the socket, so for the smaller packages there will be spare socket pins above the VDD pin.
-
-The bank of links is used then to rewire VDD to the correct RAM pin as follows:
-
-  _______ __________________
-                    VCC| VCC|  
-  ____ _______ ___  A15| A15|    O- 1 --- A17
-           VCC|VCC| CE2| A17|----O  2 
-  __ _____ /WE|/WE| /WE| /WE|    O- 3 --- VDD
-       VCC|CE2|A13| A13| A13|----O  4 
-        A8| A8| A8|  A8|  A8|    O- 5 --- A13
-        A9| A9| A9|  A9|  A9|
-       /WE|A11|A11| A11| A11| (*)
-          |   |   |    |    | 
- __6116___|   |   |    |    |
- __8264_______|   |    |    |
- __62256__________|    |    |
- __62LV1027____________|    |
- __62LV4007_________________|
-
-Set the links as follows:
-
-IC	Config	Package	Link Settings
-6116	2Kx8	DIL24	3-4
-6264	8Kx8	DIL28	2-3 4-5
-62256	32Kx8	DIL28	2-3 4-5
-BS62LV1027	128Kx8	DIL32	2-3 4-5
-BS62LV4007	512Kx8	DIL32	1-2 4-5
-The links take care of routing VDD to the correct pin, and all other pins are then connected to the CPLD. Note that the CPLD will need to be programmed correctly for each RAM type. For example the pin marked (*) above need to be /WE on the 2K SRAMs, but is A11 on the larger RAMs. The L1B CPLD programmed for Beeb816 operation can use any of 8K, 128K or 512KB RAMs although only the larger two are expected to be useful.
-
-Serial EEPROM
-
-The board has a single 8 pin socket intended for use with a PCF8581 I2C bus EEPROM, but can also accept a number of other 8 pin I2C parts with some limitations due to pins 1-3 being hard-wired to ground.
-
-I2C devices which can be used are listed below
-
-IC	group- address	sub- address	R/W* bit	Function	Limitations
-PCF8570	0b1010	0b000	1/0	256x8 RAM	None
-PCF8570C	0b1011	0b000	1/0	256x8 RAM	None
-PCF8571	0b1010	0b000	1/0	128x8 RAM	None
-PCF8581	0b1010	0b000	1/0	128x8 EEPROM	None
-PCF8583	0b1010	0b000	1/0	256x8 RAM and Clock/Calendar	Clock and other timer functions disabled, but RAM accessible.
-PCF8594	0b1010	0b00<P> [1]	1/0	512x8 EEPROM	Write-protect function is disabled.
-PCF8598	0b1010	0b0<PP> [2]	1/0	1024x8 EEPROM	Write-protect function is disabled. External programming time control unavailable.
-[1] Bit <p> is used as the MSB for the internal EEPROM address. [2] The two bit field <pp> is used as the MSBs of the internal EEPROM address
-
-The SDA and SCL lines both have 10k pullup resistors on the board and are connected to pins P13 and P14 of the CPLD respectively. These pins are also available on the 20W IDC Header (see below).
-
-Connector Pinouts
-
-20W IDC Header
-
-          +---------------+------+--------------+
-          |  +------------+------+-----------+  |
-          |  | 19 17 15 13 11  9  7  5  3  1 |  |
-          |  | 20 18 16 14 12 12  8  6  4  2 |  |
-          |  +-------------------------------+  |
-          +-------------------------------------+
-Pin	CPLD Pin	Beeb816 Usage	 	Pin	CPLD Pin	Beeb816 Usage
-1	VSS	VSS	 	2	P9 (GCK1)	BBC_CK8
-3	P5	PHI2	 	4	P6	n/c
-5	P7	n/c	 	6	P11	n/c
-7	P13	SDA	 	8	P12(GCK3)	n/c
-9	P15	GPIO0	 	10	P14	SCL
-11	P17	GPIO1	 	12	P10(GCK2)	n/c
-13	P19	GPIO3	 	14	P18	GPIO2
-15	P26	n/c	 	16	P20	GPIO4
-17	P23	GPIO6	 	18	P22	GPIO5
-19	VDD	VDD	 	20	P24	BBC_A14
-40W IDC Header (6502 Connector )
-
+```
   +------------------------------+-----+------------------------------+
   |  +---------------------------+-----+---------------------------+  |
   |  | 39 37 35 33 31 29 27 25 23 21 19 17 15 13 11  9  7  5  3  1 |  |
   |  | 40 38 36 34 32 30 28 26 24 22 20 18 16 14 12 12  8  6  4  2 |  |
   |  +-------------------------------------------------------------+  |
   +-------------------------------------------------------------------+
-Skt
+```
 
-Pin
+| Skt Pin | Beeb816   |
+|------|--------------|
+| 1    | RSTB      |
+| 3    | PHI2OUT   |
+| 5    | n/c       |
+| 7    | PHI0_IN   |
+| 9    | n/c       |
+| 11   | n/c       |
+| 13   | BBC_RNW   |
+| 15   | BBC_D0    |
+| 17   | BBC_D1    |
+| 19   | BBC_D2    |
+| 21   | BBC_D3    |
+| 23   | BBC_D4    |
+| 25   | BBC_D5    |
+| 27   | BBC_D6    |
+| 29   | BBC_D7    |
+| 31   | BBC_A15   |
+| 33   | BBC_14    |
+| 35   | A13       |
+| 37   | A12       |
+| 39   | VSS       |
+| 2    | VSS       |
+| 4    | RDY       |
+| 6    | PHI1OUT   |
+| 8    | IRQB      |
+| 10   | n/c       |
+| 12   | NMIB      |
+| 14   | SYNC      |
+| 16   | VCC       |
+| 18   | A0        |
+| 20   | A1        |
+| 22   | A2        |
+| 24   | A3        |
+| 26   | A4        |
+| 28   | A5        |
+| 30   | A6        |
+| 32   | A7        |
+| 34   | A8        |
+| 36   | A9        |
+| 38   | A10       |
+| 40   | A11       |
 
-CPLD
 
-Pin
-
-RAM Pin	
-CPU
-
-Pin
-
-Beeb816
-
-Usage
-
-2KB	8KB	512KB
-1	P74	n/c	n/c	n/c	RSTB	RSTB
-3	P5	n/c	n/c	n/c	n/c	PHI2OUT
-5	n/c	n/c	n/c	n/c	SOB	n/c
-7	P76	n/c	n/c	n/c	n/c	PHI0_IN
-9	n/c	n/c	n/c	n/c	n/c	n/c
-11	n/c	n/c	n/c	n/c	n/c	n/c
-13	P79	n/c	n/c	n/c	n/c	BBC_RNW
-15	P33	n/c	n/c	n/c	n/c	BBC_D0
-17	P34	n/c	n/c	n/c	n/c	BBC_D1
-19	P35	n/c	n/c	n/c	n/c	BBC_D2
-21	P36	n/c	n/c	n/c	n/c	BBC_D3
-23	P39	n/c	n/c	n/c	n/c	BBC_D4
-25	P40	n/c	n/c	n/c	n/c	BBC_D5
-27	P43	n/c	n/c	n/c	n/c	BBC_D6
-29	P44	n/c	n/c	n/c	n/c	BBC_D7
-31	P25	n/c	n/c	n/c	n/c	BBC_A15
-33	P24	n/c	n/c	n/c	n/c	BBC_14
-35	P53	n/c	n/c	A13	A13	A13
-37	P52	n/c	A12	A12	A12	A12
-39	VSS	VSS	VSS	VSS	VSS	VSS
-2	VSS	VSS	VSS	VSS	VSS	VSS
-4	P1	n/c	n/c	n/c	RDY	RDY
-6	n/c	n/c	n/c	n/c	n/c	PHI1OUT
-8	n/c	n/c	n/c	n/c	IRQB	IRQB
-10	n/c	n/c	n/c	n/c	n/c	n/c
-12	n/c	n/c	n/c	n/c	NMIB	NMIB
-14	P75	n/c	n/c	n/c	n/c	SYNC
-16	VDD	VDD	VDD	VDD	VDD	VCC
-18	P65	A0	A0	A0	A0	A0
-20	P63	A1	A1	A1	A1	A1
-22	P61	A2	A2	A2	A2	A2
-24	P58	A3	A3	A3	A3	A3
-26	P56	A4	A4	A4	A4	A4
-28	P55	A5	A5	A5	A5	A5
-30	P31	A6	A6	A6	A6	A6
-32	P46	A7	A7	A7	A7	A7
-34	P47	A8	A8	A8	A8	A8
-36	P48	A9	A9	A9	A9	A9
-38	P50	A10	A10	A10	A10	A10
-40	P51	n/c	A11	A11	A11	A11
 Note that the connector pin numbers appear mirrored with respect to a normal R6502 pinout. The IDC connector and DIL header combination undo this mirroring.
 
-JTAG Header
+### JTAG Header
 
-The JTAG header has the same pinout as the MacMall XC9500 Breakout board - see ​here
+The JTAG header has the same pinout as the MacMall XC9500 Breakout board:
 
+```
         +------+
         | 1  2 |
         | 3  4 |
         | 5  6 |
         | 7  - |
         +------+
-Pin	JTAG Function
-1	VSS
-2	VSS
-3	TMS
-4	TDI
-5	TDO
-6	TCK
-7	VDD
+```
+| Pin |	JTAG Function |
+|-----|---------------|
+|1 |	VSS |
+|2 |	VSS |
+|3 |	TMS |
+|4 |	TDI |
+|5 |	TDO |
+|6 |	TCK |
+|7 |	VDD |
 
 ### 3 Pin Molex PCB Connector
 
@@ -251,13 +169,11 @@ Pin	JTAG Function
 
 Pinout of the 3 pin connector matches the power connector on the MCUMALL breakout board/programmer.
 
-```
-Pin	CPLD Pin	Beeb816 Usage
-1	VDD	VDD
-2	VDD	VDD
-3	VSS	VSS
-
-```
+| Pin	| CPLD Pin	| Beeb816 Usage |
+|-------|-------|-----|
+| 1	| VDD	| VDD |
+| 2	| VDD	| VDD |
+| 3	| VSS	| VSS |
 
 ### CPLD Pin Out
 ```
