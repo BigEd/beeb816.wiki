@@ -1,4 +1,4 @@
-Beeb816 Memory Map
+## Beeb816 Memory Map
 
 In Beeb816 mode the board can take either a 128KByte or a 512KByte SRAM. The memory map of the resulting system is as follows
 
@@ -53,12 +53,12 @@ There are 6 GPIO pins available on the board, all of which are brought out to th
 
 | Bit	| Name	| Reset Val | Function |
 |-------|-------|-----------|----------|
-| 0	| Divider Lo   | 0 | Divide high speed clock by 4 when set, otherwise divide by 2 |
-| 1	| Divider High | 0 | Enable the high speed clock divider |
+| 0	| Divider Lo   | 0 | Divider bits select divide by 1 (00), 2(01), 4(10) or 8(11)|
+| 1	| Divider High | 0 |  |
 | 2	| 0    | 0 | unused |
 | 3	| 0    | 0 | unused |
-| 4	| MAP_RAM      | 0 | When set, switches in fast RAM over the range 0x0000-0x7FFF (*) |
-| 5	| MAP_ROM      | 0 | When set, switches in fast RAM in place of the ROM #15 (*) |
+| 4	| MAP_RAM      | 0 | When set, switches in fast RAM over the range 0x2000-0x7FFF (*) |
+| 5	| MAP_ROM      | 0 | When set, switches in fast RAM in place of ROM #15 (*) |
 | 6     | EnableHSClk  | 0 | when set, enables high speed clock operation |
 | 7     | 0         | 0 | unused |
 
