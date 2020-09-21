@@ -1,3 +1,25 @@
+## Internal CPLD Register
+
+Beeb816 has one dedicated internal register which is nominally mapped to 0x800000, but decoded lazily to match only the top two bits of the bank address.
+
+| Bit	| Name	| Reset Val | Function |
+|-------|-------|-----------|----------|
+| 0	| Clock Divider Low   | 0 | Divider bits select divide by 1 (00), 2(01), 4(10 or 11)|
+| 1	| Clock Divider High | 0 |  |
+| 2	| EnableHSClk  | 0 | when set, enables high speed clock operation |
+| 3	| 0    | 0 | unused |
+| 4	| MAP_ROM      | 0 | Remaps all MOS and ROM 4-7, 12-15 accesses to fast RAM|
+| 5	| 0    |  0 | unused |
+| 6     | 0         | 0 | unused |
+| 7     | Shadow RAM | 0 | Select between Shadow RAM and cached VRAM from 0x3000-0x7FFF |
+
+## Copy of BBC Paged ROM Register
+
+The BBC paged ROM register is located at 0xFE30 in the host memory map. All writes to this location are copied to a register in the CPLD as well for control of ROM overlays in HIMEM.
+
+# Out-of-Date Beeb816 Mk1 Info below this point
+
+
 ## Beeb816 Memory Map
 
 In Beeb816 mode the board can take either a 128KByte or a 512KByte SRAM. The memory map of the resulting system is as follows
