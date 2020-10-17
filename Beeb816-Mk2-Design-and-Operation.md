@@ -8,8 +8,8 @@ Beeb816 has one dedicated internal register which is nominally mapped to 0x80000
 | 1	| Clock Divider High | 0 |  |
 | 2	| EnableHSClk  | 0 | when set, enables high speed clock operation |
 | 3	| 0    | 0 | unused |
-| 4	| MAP_ROM      | 0 | Remaps all MOS and ROM 4-7, 12-15 accesses to fast RAM|
-| 5	| 0    |  0 | unused |
+| 4	| MAP_ROM      | 0 | Remaps ROM 4-7, 12-15 accesses to fast RAM|
+| 5	| MAP_MOS    |  0 | Remaps MOS ROM to fast RAM |
 | 6     | 0         | 0 | unused |
 | 7     | Shadow RAM | 0 | Select between Shadow RAM and cached VRAM from 0x3000-0x7FFF |
 
