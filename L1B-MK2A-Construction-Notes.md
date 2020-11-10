@@ -46,4 +46,4 @@ Additionally you will need to source the following parts
 
 ## PCB Layout
 
-![Board Component Side](https://github.com/biged/beeb816/blob/master/doc/l1b_mk2a_top.png )
+![Board Component Side](https://github.com/biged/beeb816/blob/master/doc/l1b_mk2a_top.png)
