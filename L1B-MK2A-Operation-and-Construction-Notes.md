@@ -9,6 +9,25 @@ This is a respin of the MK2 board adding the following features
   * Addition of a block of power and GPIO pins to be used as jumper options or probe points
   * Dedicated probe point for the main CPLD input clock
 
+## Internal CPLD Register
+
+Beeb816 has one dedicated internal register which is nominally mapped to 0x800000, but decoded lazily to match only the top two bits of the bank address.
+
+Bit |	Name	| Reset Val |	Function
+-- | --- | --- | ---| 
+0 |	Clock Divider Low | 0 |	Divider bits select divide by 1 (00), 2(01), 4(10 or 11)
+1 |	Clock Divider High |	0	|
+2 |	EnableHSClk |	0 |	when set, enables high speed clock operation
+3 |	VRAM size | 0 |	set size of VRAM to 31K (0) or 20K (1)
+4 |	MAP_ROM |	0 |	Remaps ROM 4-7, 12-15 accesses to fast RAM
+5 |	HostId[0] | 0	| Identifies host machine as BBC B (00), BBC B+ (01), Electron (10) or Master (11)
+6 |	HostId[1] |	0 | 	
+7 |	Shadow RAM |	0 |	Select between Shadow RAM and cached VRAM from 0x3000-0x7FFF
+
+Currently the HostID bits are read only and capture the state of jumpers on the j[0:1] pins. The intention is for the Boot ROM to identify the host and program these appropriately on start up eventually, making the jumpers redundant.
+
+Bit 3 selects the amount of memory which Beeb816 considers to be a write-through cache for the video display. On startup this is set to 31K for best compatibility with games and demos which might move the video area around in the lower memory. By setting the VRAM size bit to 1 this can be reduced the the 20K area immediately below &8000 - ie the default area where the display would be for BBC BASIC. The smaller VRAM size gives a speed advantage because more of the machines RAM can be treated as fast for both reads and writes; all writes to the VRAM area have to slow down to the motherboard's 2MHz clock.
+
 ## Bill Of Materials
  
 The following table is an example BOM from Digi-Key. 
