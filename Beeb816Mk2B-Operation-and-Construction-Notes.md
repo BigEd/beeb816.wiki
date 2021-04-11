@@ -2,7 +2,19 @@
 
 This is a respin of the MK2A board, mainly to replace the obsolete XC95108 CPLD with a more up to date XC95144XL part.
 
-The newer CPLD has a 3V3 only core with 5V tolerant IO, so many changes have been made to accomodate the voltage change. 
+The newer CPLD has a 3V3 only core with 5V tolerant IO, so many changes have been made to accommodate the voltage change including the addition of an on-board regulator.
+
+![Beeb816_mk2B_power0](Beeb816_mk2B_power0.png)
+
+
+
+![Beeb816_mk2B_power1](Beeb816_mk2B_power1.png)
+
+
+
+In normal operation the system VDD will be connected to the 3V3 regulator, ie the CPU, SRAM and CPLD core will all run on the same supply, with only the host and CPLD IOs on the 5V rail.
+
+Link and PCB pins allow experiments with powering the CPU and SRAM with other voltages, mainly to test for latch-up issues with the CPLD rather than to gain any more speed from the processor subsystem.
 
 ## Bill Of Materials
 
@@ -10,9 +22,9 @@ The following table is an example BOM from Digi-Key.
 
 | Manufacturer Part Number | Manufacturer                   | Description                        | Digi-Key Part Number         | Customer Reference           | Reference Designator | Quantity | Unit Price | Extended Price | VAT   | Subtotal |
 | ------------------------ | ------------------------------ | ---------------------------------- | ---------------------------- | ---------------------------- | -------------------- | -------- | ---------- | -------------- | ----- | -------- |
-| AS6C4008-55PCN           | "Alliance Memory               | Inc."                              | IC SRAM 4MBIT PARALLEL 32DIP | 1450-1027-ND                 | 512Kx8 SRAM          | SRAM     | 1          | 4.34000        | £4.34 | £0.87    |
+| AS6C4008-55PCN           | "Alliance Memory, Inc."                              | IC SRAM 4MBIT PARALLEL 32DIP | 1450-1027-ND                 | 512Kx8 SRAM          | SRAM     | 1          | 4.34000        | £4.34 | £0.87    |£5.21|
 | A 32-LC-TT               | Assmann WSW Components         | CONN IC DIP SOCKET 32POS TIN       | AE10354-ND                   | 32pin DIL Socket             | SRAM (Socket)        | 1        | 0.34000    | £0.34          | £0.07 | £0.41    |
-| PRPC040SAAN-RC           | Sullins Connector Solutions    | CONN HEADER VERT 40POS 2.54MM      | S1011EC-40-ND                | Pin strip for JTAG/GPIO pins | "JTAG                | GPIO"    | 1          | 0.48000        | £0.48 | £0.10    |
+| PRPC040SAAN-RC           | Sullins Connector Solutions    | CONN HEADER VERT 40POS 2.54MM      | S1011EC-40-ND                | Pin strip for JTAG/GPIO pins | "JTAG and GPIO"    | 1          | 0.48000        | £0.48 | £0.10    |£0.58|
 | A 40-LC-TT               | Assmann WSW Components         | CONN IC DIP SOCKET 40POS TIN       | AE10008-ND                   | 40 pin DIP Socket for CPU    | CPU (Socket)         | 1        | 0.38000    | £0.38          | £0.08 | £0.46    |
 | XG4A-4034                | Omron Electronics Inc-EMC Div  | CONN HEADER R/A 40POS 2.54MM       | OR893-ND                     | 40 pin PCB header (latching) | CON                  | 1        | 1.85000    | £1.85          | £0.37 | £2.22    |
 | ADIP 40Z-LC              | Assmann WSW Components         | CONN DIP HDR IDC 40POS VERT        | HDP40S-ND                    | 40 Pin DIL Header            | None                 | 1        | 1.50000    | £1.50          | £0.30 | £1.80    |
@@ -38,6 +50,14 @@ Additionally you will need to source the following parts
 
 * WDC 65C816 CPU in a 40 Pin DIL package
 * Beeb816 Mk2B PCB 
+
+## Component Placement
+
+
+
+![beeb816_mk2b_comp](beeb816_mk2b_comp.png)
+
+
 
 ## PCB Layout
 
