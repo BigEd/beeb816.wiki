@@ -16,6 +16,18 @@ In normal operation the system VDD will be connected to the 3V3 regulator, ie th
 
 Link and PCB pins allow experiments with powering the CPU and SRAM with other voltages, mainly to test for latch-up issues with the CPLD rather than to gain any more speed from the processor subsystem.
 
+## Link Settings
+
+The links are marked differently on the PCB from the slides above
+
+| PCB Name | Slide Name | Instruction  |
+| -------- | ---------- | ------------ |
+| CLKLNK   |  na        | Make this link only if needing to add a LPF cap to the incoming clock signal |
+| VDD_5V_LNK | L1 | Make this link to power the regulator from the 5V coming in from the host |
+| SYSVDD_LNK | L2 | Link the left most 2 pins to select 3V3 for the CPLD/SRAM subsystem |
+|            |    | Link the right most 2 pins to select 5V for the CPLD/SRAM subsystem |
+
+
 ## Bill Of Materials
 
 The following table is an example BOM from Digi-Key. 
