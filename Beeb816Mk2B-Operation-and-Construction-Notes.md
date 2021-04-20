@@ -27,6 +27,7 @@ The links are marked differently on the PCB from the slides above
 | SYSVDD_LNK | L2 | Link the left most 2 pins to select 3V3 for the CPLD/SRAM subsystem |
 |            |    | Link the right most 2 pins to select 5V for the CPLD/SRAM subsystem |
 
+*NB for the SYSVDD_LNK/L2 the order of the pins in the simplified slide above is different to the order on the PCB. The table shows the correct setting for this link.*
 
 ## Bill Of Materials
 
