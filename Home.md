@@ -1,8 +1,3 @@
-Welcome to the beeb816 wiki!
-
-Nothing to see here ... yet.
-
-
 Beeb816 is a CPU replacement card for the BBC Model B computer, offering additional RAM, ROM and CPU performance while retaining full software compatibility.
 
 Beeb816 provides a WDC65816 16-bit CPU, which has a fully 6502 compliant 8 bit emulation mode, together with a fast 512KByte SRAM, a local high speed clock and a clock switching/interface unit embedded in a CPLD.
